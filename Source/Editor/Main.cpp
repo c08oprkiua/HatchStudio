@@ -46,6 +46,7 @@
 
 #include <Studio/Editors/ResourceEditor.hpp>
 #include <Studio/Editors/SceneEditor.hpp>
+#include <Studio/Editors/AnimationEditor.hpp>
 #include <Studio/Editors/TileCollisionEditor.hpp>
 #include <Studio/Project.hpp>
 
@@ -424,6 +425,9 @@ struct HatchStudioForm : Form {
     static void Action_NewTileCollisionResource() {
         MainForm->NewTileCollisionFile();
     }
+    static void Action_NewAnimationResource(){
+        MainForm->NewAnimationFile();
+    }
     static void Action_OpenResource() {
         UI::SystemDialog::OpenFileData ofd;
         ofd.Title = "Open a Resource from the current project...";
@@ -554,7 +558,6 @@ struct HatchStudioForm : Form {
         MainForm->menuRunFromScene->EditItem(MainForm->menuIndex_RunFromCurrentScene, "Run From Current Scene", Action_Check_RunFromCurrentScene, UI::Menu::SM_NONE, true, UI::Menu::ItemType::IT_RADIO_CHECKED);
         MainForm->Preferences->RunFromStartScene = false;
     }
-
     void MenuSetup() {
         mainMenu = new UI::Menu();
         menuFile = new UI::Menu();
@@ -596,6 +599,7 @@ struct HatchStudioForm : Form {
         // "New Resource" menu
         menuNewResource->AddItem("Scene", Action_NewSceneResource, UI::Menu::SM_NONE, true);
         menuNewResource->AddItem("Tile Collision", Action_NewTileCollisionResource, UI::Menu::SM_NONE, true);
+        menuNewResource->AddItem("Animation", Action_NewAnimationResource, UI::Menu::SM_NONE, true);
 
         // "Project" menu
         menuProject->AddItem("Build Game Logic", Action_BuildGameLogic, SHORTCUT_BUILD_GAME_LOGIC, false);
@@ -970,6 +974,12 @@ struct HatchStudioForm : Form {
     }
     void NewTileCollisionFile() {
         ResourceEditor* editor = new TileCollisionEditor();
+        editor->New();
+
+        AddEditor(editor);
+    }
+    void NewAnimationFile(){
+        ResourceEditor *editor = new AnimationEditor();
         editor->New();
 
         AddEditor(editor);

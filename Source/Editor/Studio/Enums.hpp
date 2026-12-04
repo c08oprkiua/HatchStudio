@@ -17,7 +17,8 @@ namespace CommandIDs {
 enum EditorTypes {
     SCENE,
     SPRITE,
-    TILECONFIG
+    TILECONFIG,
+    ANIMATION
 };
 
 enum class ResourceFileType {

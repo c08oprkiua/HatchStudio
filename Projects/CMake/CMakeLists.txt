@@ -28,6 +28,7 @@ target_sources(${PROJECT_NAME} PUBLIC
   ${STUDIO_SOURCES_DIR}/Studio/Editors/ResourceEditor.cpp
   ${STUDIO_SOURCES_DIR}/Studio/Editors/SceneEditor.cpp
   ${STUDIO_SOURCES_DIR}/Studio/Editors/TileCollisionEditor.cpp
+  ${STUDIO_SOURCES_DIR}/Studio/Editors/AnimationEditor.cpp
   ${STUDIO_SOURCES_DIR}/Studio/Subcontrols/TileCollisionEditorPanel.cpp
   ${STUDIO_SOURCES_DIR}/Studio/Subcontrols/TileDrawingWidget.cpp
   ${STUDIO_SOURCES_DIR}/Studio/Subcontrols/TileSelector.cpp

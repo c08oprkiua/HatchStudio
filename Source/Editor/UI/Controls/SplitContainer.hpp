@@ -1,6 +1,8 @@
 #pragma once
 
 #include "ScrollBar.hpp"
+#include "UI/Graphics/Renderer.hpp"
+
 
 /********************
 * Enums / Constants *
