@@ -2,11 +2,15 @@
 
 #include <Studio/Editors/ResourceEditor.hpp>
 #include <UI/Controls/SplitContainer.hpp>
+#include <UI/Controls/Label.hpp>
 
 struct AnimationEditor : Studio::ResourceEditor {
 
-    SplitContainer *SplitA;
-    SplitContainer *SplitB;
+    SplitContainer *SplitL;
+    SplitContainer *SplitR;
+
+    int CurrentAnimIdx;
+    int CurrentFrameIdx;
 
 
     virtual void New();
