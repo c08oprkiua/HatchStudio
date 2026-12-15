@@ -21,9 +21,17 @@ static const int PADDING = 8;
     StackParent->Controls.Add(name);\
     LastControl = name;\
 
+#define SET_VERTICAL_ELEMENT(type, constructor, name)\
+    name = new type constructor;\
+    name->Location = { PADDING, LastControl->Location.Y + FONT_HEIGHT + PADDING };\
+    name->Dock = DOCK_TOP;\
+    name->BackColor = BackColor;\
+    StackParent->Controls.Add(name);\
+    LastControl = name;\
+
 #define ADD_HORIZONTAL_ELEMENT(type, constructor, name)\
     type *name = new type constructor;\
-    name->Location = { LastControl->Location.X + PADDING, LastControl->Location.Y };\
+    name->Location = { LastControl->Location.X + LastControl->Size.Get().W + PADDING, LastControl->Location.Y };\
     name->Dock = DOCK_LEFT;\
     name->BackColor = BackColor;\
     StackParent->Controls.Add(name);\
@@ -62,10 +70,6 @@ AnimationEditor::AnimationEditor() {
 
     BackColor = UI_bg_color;
 
-    //SplitContainer *SplitV = new SplitContainer;
-    //SplitV->Dock = DOCK_FILL;
-
-
     SplitL = new SplitContainer;
     SplitL->Dock = DOCK_FILL;
     SplitL->FixedPanel = SplitPanelFix::Panel1;
@@ -94,7 +98,7 @@ AnimationEditor::AnimationEditor() {
 
     RightPanel->ForeColor = UI_color_clear;
     RightPanel->BackColor = BackColor;
-    RightPanel->MinimumSize = {400, 0};
+    RightPanel->MinimumSize = {1000, 0};
 
 
     //Left Panel
@@ -103,36 +107,61 @@ AnimationEditor::AnimationEditor() {
 
     ADD_VERTICAL_ELEMENT(Label, ("Sprite sheets:"), SheetsLabel);
     ADD_VERTICAL_ELEMENT(ComboBox, (), SheetOptions);
-    SheetOptions->Items.Add("Sheet placeholder 1");
-    SheetOptions->Items.Add("Sheet placeholder 2");
+    SheetList = &SheetOptions->Items;
+    SheetList->Add("Sheet placeholder 1");
+    SheetList->Add("Sheet placeholder 2");
     ADD_VERTICAL_ELEMENT(Label, ("Hitboxes:"), HitboxesLabel);
-    ADD_VERTICAL_ELEMENT(ComboBox, (), HitboxesOptions);
+    SET_VERTICAL_ELEMENT(ComboBox, (), HitboxesOptions);
     HitboxesOptions->Items.Add("Inner Hitbox");
     HitboxesOptions->Items.Add("Outer Hitbox");
+    HitboxesOptions->Select(0);
     ADD_VERTICAL_ELEMENT(Label, ("Animations:"), AnimsLabel);
     ADD_VERTICAL_ELEMENT(ComboBox, (), AnimsList);
+    AnimList = &AnimsList->Items;
 
     LeftPanel->Controls.Add(LeftPanel2);
 
     //Right panel
+    // TODO: Maybe it would be useful to split this into its own class so that other editors could reuse it?
 
     SET_PARENT(RightPanel);
     ADD_VERTICAL_ELEMENT(Label, ("Current Animation: %s | Frame %i"), RightHeaderLabel);
 
-    ADD_VERTICAL_ELEMENT(Label, ("Animation Settings"), AnimSettingsLabel);
+    ADD_VERTICAL_ELEMENT(Button, ("Animation Settings"), AnimSettingsToggle);
 
     // TODO: If/when TableLayoutPanel is implemented, assuming that works how I think it will, change
     // the subpanels to 2 wide by however many entries, so there's always a label on the left and edit on the right
 
     ADD_VERTICAL_ELEMENT(FlowLayoutPanel, (), AnimSettingsFlow);
+    AnimSettingsFlow->AutoSize = true;
+    AnimSettingsFlow->AutoSizeMode = AUTOSIZEMODE_GROWONLY;
     AnimSettingsFlow->FlowDirection = FlowDirection::LEFT_TO_RIGHT;
-    AnimSettingsFlow->WrapContents = true;
+    AnimSettingsFlow->WrapContents = false;
     SET_PARENT(AnimSettingsFlow);
 
-    ADD_HORIZONTAL_ELEMENT(Label, ("Speed"), SpeedLabel);
+    ADD_VERTICAL_ELEMENT(Label, ("Speed"), SpeedLabel);
     ADD_HORIZONTAL_ELEMENT(NumericUpDown, (), SpeedAdjuster);
-    ADD_HORIZONTAL_ELEMENT(Label, ("Loop Index"), LoopIdxLabel);
+    SpeedAdjuster->IsInteger = true;
+    SpeedAdjuster->Value = 1.0;
+    SpeedAdjuster->Minimum = 0.0;
+    SpeedAdjuster->Maximum = 255;
+    LastControl = SpeedLabel;
+    ADD_VERTICAL_ELEMENT(Label, ("Loop Index"), LoopIdxLabel);
     ADD_HORIZONTAL_ELEMENT(NumericUpDown, (), LoopIdxAdjuster);
+    LoopIdxAdjuster->IsInteger = true;
+    LoopIdxAdjuster->Value = 0.0;
+    LastControl = LoopIdxLabel;
+    ADD_VERTICAL_ELEMENT(Label, ("Rotation Type"), RotTypeLabel);
+    ADD_HORIZONTAL_ELEMENT(ComboBox, (), RotTypeMenu);
+    RotTypeMenu->Items.Add("Default Rotation");
+    RotTypeMenu->Items.Add("Full Engine Rotation");
+    RotTypeMenu->Items.Add("45 Degree Rotation");
+    RotTypeMenu->Items.Add("90-degree Rotation");
+    RotTypeMenu->Items.Add("Static Rotation Using Extra Frames");
+    //RotTypeMenu->Items.Add("Half-Engine Rotation");
+    //RotTypeMenu->Items.Add("135/225 Degree Rotation"); //may be wrong?
+    //RotTypeMenu->Items.Add("Just 135 Degree Rotation");
+    RotTypeMenu->Select(0);
 
     //Center Panel
 
