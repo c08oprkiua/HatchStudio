@@ -3097,7 +3097,7 @@ struct SceneEditor : Studio::ResourceEditor {
                                 onEditorDraw();
                         }
 
-                        if (linkedClassIndex == -1 || 
+                        if (linkedClassIndex == -1 ||
                             (Graphics::DrawMinPos.X == Graphics::DrawMaxPos.X && Graphics::DrawMinPos.Y == Graphics::DrawMaxPos.Y)) {
                             Graphics::DrawRectangle(ent->Position.X - 0x100000, ent->Position.Y - 0x100000, 0x200000, 0x200000, Color(0x000000, 0xFF), BLEND_NONE);
                             // For making a circle graphic:
@@ -4213,7 +4213,7 @@ struct SceneEditor : Studio::ResourceEditor {
 
     const Version HSCN_VERSION = { 0, 1, 1 };
     bool Read_RSDK(Stream* stream);
-    bool Read_HatchTiled(Stream* stream);
+    bool Read_HatchTiled(Stream* stream, const char* parentFolder);
     bool Read_HatchLite(Stream* stream);
     bool Write_HatchLite(Stream* stream);
 

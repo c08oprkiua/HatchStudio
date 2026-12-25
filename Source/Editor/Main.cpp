@@ -427,10 +427,10 @@ struct HatchStudioForm : Form {
     static void Action_OpenResource() {
         UI::SystemDialog::OpenFileData ofd;
         ofd.Title = "Open a Resource...";
-        ofd.Description = "Hatch-compatible scene file (*.hscn, *.bin (RSDKv5))";
+        ofd.Description = "Hatch-compatible scene file (*.hscn, *.bin (RSDKv5), .tmx)";
         // ofd.InitialDirectory = MainForm->CurrentProjectFilePath; + "Scene.hscn"
         ofd.FilterPatterns.Add("*.hscn");
-        // ofd.FilterPatterns.Add("*.tmx");
+        ofd.FilterPatterns.Add("*.tmx");
         ofd.FilterPatterns.Add("*.bin");
 
         ofd.Multiselect = false;
@@ -1016,34 +1016,30 @@ struct HatchStudioForm : Form {
         // Figure out file format
         ResourceFileType fileType = ResourceFileType::Unknown;
 
-        if (stristr(filepath, ".tmx") != NULL) {
-            fileType = ResourceFileType::Scene_Tiled;
+        Stream* stream = FileStream::New(filepath, FileStream::READ_ACCESS);
+        if (!stream) {
+            Diagnostics::SetError("Could not open file: %s", Diagnostics::ErrorString);
+            return false;
         }
-        else {
-            Stream* stream = FileStream::New(filepath, FileStream::READ_ACCESS);
-            if (!stream) {
-                Diagnostics::SetError("Could not open file: %s", Diagnostics::ErrorString);
-                return false;
-            }
 
-            // Check if SceneEditor supports it
-            fileType = SceneEditor::GetFileType(stream);
+        // Check if SceneEditor supports it
+        fileType = SceneEditor::GetFileType(stream);
+        if (fileType != ResourceFileType::Unknown) {
+            editor = new SceneEditor();
+            didOpen = editor->Open(filepath, fileType);
+        }
+
+        // Check if TileCollisionEditor supports it
+        if (fileType == ResourceFileType::Unknown) {
+            fileType = TileCollisionEditor::GetFileType(stream);
             if (fileType != ResourceFileType::Unknown) {
-                editor = new SceneEditor();
+                editor = new TileCollisionEditor();
                 didOpen = editor->Open(filepath, fileType);
             }
-
-            // Check if TileCollisionEditor supports it
-            if (fileType == ResourceFileType::Unknown) {
-                fileType = TileCollisionEditor::GetFileType(stream);
-                if (fileType != ResourceFileType::Unknown) {
-                    editor = new TileCollisionEditor();
-                    didOpen = editor->Open(filepath, fileType);
-                }
-            }
-
-            stream->Close();
         }
+
+        stream->Close();
+
 
         if (!didOpen) {
             Diagnostics::SetError("Unknown or invalid file format.");

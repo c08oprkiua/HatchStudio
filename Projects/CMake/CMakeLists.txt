@@ -24,6 +24,7 @@ target_sources(${PROJECT_NAME} PUBLIC
   ${STUDIO_INCLUDES_DIR}/Hatch/Libraries/miniz.c
   ${STUDIO_SOURCES_DIR}/Libraries/clip.cpp
   ${STUDIO_SOURCES_DIR}/Libraries/image.cpp
+  ${STUDIO_SOURCES_DIR}/Libraries/tinyxml2.cpp
   ${STUDIO_SOURCES_DIR}/Libraries/tinyfiledialogs.c
   ${STUDIO_SOURCES_DIR}/Studio/Editors/ResourceEditor.cpp
   ${STUDIO_SOURCES_DIR}/Studio/Editors/SceneEditor.cpp

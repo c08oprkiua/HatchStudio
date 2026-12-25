@@ -42,6 +42,8 @@
 
 #include <Studio/Editors/SceneEditor.hpp>
 
+#include <Libraries/tinyxml2.h>
+
 #define MAGIC_SCENE_HSCN 0x4E435348
 #define MAGIC_SCENE_RSDK 0x004E4353
 
@@ -385,10 +387,125 @@ bool SceneEditor::Read_RSDK(Stream* stream) {
 
     return true;
 }
-bool SceneEditor::Read_HatchTiled(Stream* stream) {
+bool SceneEditor::Read_HatchTiled(Stream* stream, const char* parentFolder) {
+    using namespace tinyxml2;
+
+    char strbuf[256];
+
+    //TINYXML2 HERE
+    XMLDocument map_doc, tileset_doc;
+
+    char *xml_strdata = stream->ReadString();
+
+    XMLError map_load_res = map_doc.Parse(xml_strdata);
+
+    XMLElement *xml_map = map_doc.FirstChildElement("map");
+
+    if(!xml_map){
+        Diagnostics::SetError("Map parse error: %s", XMLDocument::ErrorIDToName(map_load_res));
+        return false;
+    }
+
+    LinkedStage->Tileset.TileWidth = xml_map->IntAttribute("tilewidth");
+    LinkedStage->Tileset.TileHeight = xml_map->IntAttribute("tileheight");
+
+    //clear_color = xml_map->Attribute("backgroundcolor") ? read_color(xml_map->Attribute("backgroundcolor")) : GRAY;
+
+    std::vector<Layer> layer_vec;
+    Layer *current_layer = NULL;
+
+    for (XMLElement *i_child = xml_map->FirstChildElement(); i_child; i_child = i_child->NextSiblingElement()){
+        const char *node_name = i_child->Name();
+
+        if (!strcmp(node_name, "tileset")){
+            XMLElement *tileset = i_child;
+
+            const char *tileset_src = tileset->Attribute("source");
+
+            memset(strbuf, 0, 256);
+            UI::Filesystem::Paths::GetSiblingFilePath(strbuf, parentFolder, tileset_src);
+
+            if (tileset_src){
+                printf("External tileset for %s expected at %s\n", parentFolder, strbuf);
+
+                XMLError tileset_load_res = tileset_doc.LoadFile(strbuf);
+
+                if (tileset_load_res != tinyxml2::XML_SUCCESS){
+                    Diagnostics::SetError("Tiled tileset parse error: %s\n", XMLDocument::ErrorIDToName(tileset_load_res));
+                }
+
+                tileset = tileset_doc.FirstChildElement();
+            }
+
+            int tile_columns = tileset->IntAttribute("columns", 1);
+
+            int tile_width = tileset->IntAttribute("tilewidth", 1);
+            int tile_height = tileset->IntAttribute("tileheight", 1);
+            const int spacing = tileset->IntAttribute("spacing", 0);
+            const int margin = tileset->IntAttribute("margin", 0);
+            int tile_count = tileset->IntAttribute("tilecount", 1);
+
+            XMLElement *img = tileset->FirstChildElement("image");
+
+            //zzz
+
+            if (img){
+                const char *img_filename = img->Attribute("source");
+                //TODO: Implement relative path correction here like how it's implemented for finding relative tilesets
+
+                memset(strbuf, 0, 256);
+                UI::Filesystem::Paths::GetSiblingFilePath(strbuf, parentFolder, img_filename);
+
+                printf("\tLoading tileset img from %s\n", strbuf);
+
+                List<char *> import_list;
+                import_list.Add(strbuf);
+
+                //TODO: TileSet import does its own thing to read the image; change this to use TMX's specs on how to load the image
+
+                TilesetImport(import_list);
+            }
+        }
+
+        else if (!strcmp(node_name, "layer")){
+
+            Layer layer;
+
+
+            const char *name = i_child->Attribute("name");
+            layer.Name = MD5_HashString(name);
+
+            int id = i_child->IntAttribute("id");
+
+
+            bool rendered = i_child->BoolAttribute("visible", true);
+
+
+            layer.Width = i_child->IntAttribute("width");
+            layer.Height = i_child->IntAttribute("height");
+
+            XMLElement *data_node = i_child->FirstChildElement("data");
+
+            std::vector<int> data = load_data(data_node, layer.Width, layer.Height);
+
+            const int chunk_x_size = 8;
+            const int chunk_y_size = 8;
+
+            ChunkTileMap chunk_map;
+
+
+            ret_layer.opacity = p_base->FloatAttribute("opacity", 1.0f);
+            ret_layer.tint = read_color(p_base->Attribute("tintcolor"));
+
+            ret_layer.parallax_x = p_base->FloatAttribute("parallaxx", 1.0f);
+            ret_layer.parallax_y = p_base->FloatAttribute("parallaxy", 1.0f);
+        }
+    }
+
+
     // .TMX
     // Creates its own LinkedStage
-    return false;
+    return true;
 }
 bool SceneEditor::Read_HatchLite(Stream* stream) {
     char streamStringBuffer[256];
@@ -820,6 +937,12 @@ bool SceneEditor::Open() {
     // If Hatch1 & Tiled
     else if (FileType == ResourceFileType::Scene_Tiled) {
         LinkedStage = new Stage();
+
+        UI::Filesystem::Paths::GetEnclosingFolder(stringBuffer, filename);
+
+        Stream* stream = FileStream::New(filename, FileStream::READ_ACCESS);
+
+        Read_HatchTiled(stream, stringBuffer);
     }
     // If HatchLite
     else if (FileType == ResourceFileType::Scene_HatchLite) {
@@ -980,6 +1103,10 @@ ResourceFileType SceneEditor::GetFileType(Stream* stream) {
         return ResourceFileType::Scene_HatchLite;
     case MAGIC_SCENE_RSDK:
         return ResourceFileType::Scene_RSDKv5;
+    case MAGIC_XML:
+        Diagnostics::SetError("Tiled detected! This might be buggy!");
+        //TODO: More in-depth check to ensure that this an actual TMX file and not just some random xml file
+        return ResourceFileType::Scene_Tiled;
     default:
         break;
     }

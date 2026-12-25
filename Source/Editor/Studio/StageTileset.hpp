@@ -11,10 +11,13 @@
 
 #include <Studio/EditableTileConfig.hpp>
 #include <Studio/Stamp.hpp>
+#include <UI/Components/Collections.hpp>
+
 
 #define MAGIC_TILESET_RSDK 0x004C4954
 #define MAGIC_TILESET_HATCH 0x4C4F4354
 #define MAGIC_TILESET_HATCHLITE 0x4C4F4348
+#define MAGIC_XML 0x6D783F3C
 
 #define HATCH_TILESHEET_ROWSIZE 64
 #define HATCH_TILESHEET_COLSIZE 64
